@@ -1,0 +1,131 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Prose from "../../components/Prose.astro";
+import { getLiveEntry } from "astro:content";
+import { getAssetUrl } from "../../lib/cms";
+import { renderMarkdown } from "../../lib/render-markdown";
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect("/404");
+}
+
+const { entry, error, cacheHint } = await getLiveEntry("posts", slug);
+
+if (error || !entry) {
+  return Astro.redirect("/404");
+}
+
+const post = entry;
+const html = await renderMarkdown(post.data.postBody);
+
+const date = new Date(post.data.publishedAt).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const readingTime = Math.max(
+  1,
+  Math.ceil(post.data.postBody.split(/\s+/).length / 200),
+);
+
+const imageUrl = post.data.image ? getAssetUrl(post.data.image) : null;
+
+Astro.cache.set(cacheHint ?? { maxAge: 60, swr: 300 });
+---
+
+<Layout
+  title={post.data.title}
+  description={post.data.subheading ?? post.data.title}
+  image={imageUrl ?? undefined}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <a
+      href="/"
+      class="mb-8 inline-flex items-center text-sm font-medium text-text-secondary transition-colors hover:text-copper"
+      data-astro-prefetch
+    >
+      <svg
+        class="mr-1 h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Back to all posts
+    </a>
+
+    <header class="mb-10">
+      <div
+        class="flex items-center gap-3 font-mono text-sm text-text-secondary"
+      >
+        <time datetime={post.data.publishedAt}>{date}</time>
+        <span>&middot;</span>
+        <span>{readingTime} min read</span>
+      </div>
+      <h1
+        class="mt-4 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl lg:text-5xl"
+      >
+        {post.data.title}
+      </h1>
+      {
+        post.data.subheading && (
+          <p class="mt-4 text-xl leading-relaxed text-text-secondary">
+            {post.data.subheading}
+          </p>
+        )
+      }
+      {
+        (post.data.author || post.data.authorImage) && (
+          <div class="mt-6 flex items-center gap-3">
+            {post.data.authorImage ? (
+              <img
+                src={getAssetUrl(post.data.authorImage)}
+                alt={post.data.author || ""}
+                class="h-10 w-10 rounded-full object-cover"
+              />
+            ) : (
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-moss text-sm font-bold text-white">
+                {(post.data.author || "TC")
+                  .split(" ")
+                  .map((w: string) => w[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+            )}
+            <span class="text-sm font-medium text-text-primary">
+              {post.data.author || "Techtonic CMS"}
+            </span>
+          </div>
+        )
+      }
+    </header>
+
+    {
+      imageUrl && (
+        <div class="relative mb-10 h-64 overflow-hidden rounded-lg sm:h-80">
+          <img
+            src={imageUrl}
+            alt={post.data.title}
+            loading="eager"
+            decoding="async"
+            class="h-full w-full object-cover"
+          />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-page-bg to-transparent sm:h-24" />
+        </div>
+      )
+    }
+
+    <Prose>
+      <div set:html={html} />
+    </Prose>
+  </article>
+</Layout>

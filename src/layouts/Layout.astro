@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import faviconSvg from '../assets/favicon.svg';
+import logoSvg from '../assets/techtoniccms-logo.svg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description, image } = Astro.props;
+
+const siteTitle = title ? `${title} | Techtonic Blog` : 'Techtonic Blog';
+const siteDescription = description ?? 'A beautiful blog powered by Astro and Techtonic CMS.';
+const siteImage = image ?? logoSvg;
+---
+
+<!doctype html>
+<html lang="en" class="min-h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={faviconSvg.src} />
+
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={siteDescription} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+
+
+    <title>{siteTitle}</title>
+
+    <script is:inline>
+      (function () {
+        const theme = localStorage.theme;
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (theme === 'dark' || (!theme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-page-bg text-text-primary transition-colors duration-150">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
