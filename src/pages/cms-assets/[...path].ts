@@ -5,7 +5,7 @@ export const GET: APIRoute = async ({ params }) => {
   const id = params.path;
   if (!id) return new Response("Missing path", { status: 400 });
 
-  const asset = await fetch(`${process.env.API_URL}assets/${id}`, {
+  const asset = await fetch(`${process.env.API_URL}/assets/${id}`, {
     headers: { Authorization: `X-Api-Key ${process.env.API_KEY}` },
   });
 
